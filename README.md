@@ -15,7 +15,7 @@ App Android per tenere d'occhio le scadenze di frigo, freezer e dispensa e la li
 
 ## Cucina con Claude
 
-La scheda Cucina c'è solo nell'app (non su `sito/index.html`) e chiama direttamente l'API di Claude.
+La scheda Cucina c'è sia nell'app sia sul sito (`sito/index.html` è la pagina dell'app con in più icona, manifest e service worker per iPhone) e chiama direttamente l'API di Claude. Sul sito i timer suonano solo con l'app aperta.
 La chiave si inserisce in ⚙ Impostazioni → Cucina con Claude: resta nel telefono, in
 `localStorage` sotto `cucina.chiave.v1`, fuori da `casa.v1` e quindi fuori dalle copie dei dati.
 Non va mai scritta nel codice: questo repository è pubblico. Per lo stesso motivo le preferenze
@@ -46,7 +46,7 @@ L'app sa aprire anche i link del sito: Impostazioni del telefono → App → Sca
 
 ## Sito su GitHub Pages
 
-`sito/index.html` è la versione per il sito delle Scadenze: https://sermar73-ux.github.io/scadenze-alimenti/
+`sito/index.html` è la pagina dell'app (Cucina compresa) con in più quanto serve per installarla dalla schermata Home di iPhone: https://sermar73-ux.github.io/scadenze-alimenti/
 Ogni push che cambia `sito/` la pubblica da sola (workflow **Pubblica il sito**, `.github/workflows/pages.yml`).
 Il vecchio sito su Netlify (`dynamic-lollipop-3b2529.netlify.app`) non si aggiorna più; l'app riconosce ancora i suoi link.
 
