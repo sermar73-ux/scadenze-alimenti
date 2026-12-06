@@ -2,6 +2,8 @@ name: Build APK
 
 on:
   push:
+    # il sito (cartella sito/) si pubblica da solo con pages.yml: non serve un nuovo APK
+    paths-ignore: [ 'sito/**', '.github/workflows/pages.yml' ]
   workflow_dispatch:
 
 permissions:
