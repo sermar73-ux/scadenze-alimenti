@@ -12,6 +12,7 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.MediaStore
 import android.provider.Settings
+import android.speech.RecognizerIntent
 import android.util.Base64
 import android.view.WindowManager
 import android.webkit.JavascriptInterface
@@ -213,6 +214,13 @@ class MainActivity : Activity() {
 
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == REQ_VOICE) {
+            val id = pendingVoice ?: return
+            pendingVoice = null
+            val text = if (resultCode == RESULT_OK) data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull() else null
+            done(id, if (text.isNullOrBlank()) "Non ho sentito niente" else null, text)
+            return
+        }
         if (requestCode != REQ_FILE) {
             @Suppress("DEPRECATION")
             super.onActivityResult(requestCode, resultCode, data)
@@ -286,7 +294,30 @@ class MainActivity : Activity() {
         else -> "unknown"
     }
 
+    /** Richiesta di dettatura in corso: la risposta arriva in onActivityResult. */
+    private var pendingVoice: String? = null
+
     inner class Bridge {
+        /** Dettatura per la lista della spesa: usa il riconoscimento vocale di Google già sul telefono. */
+        @JavascriptInterface
+        fun listen(id: String) {
+            runOnUiThread {
+                pendingVoice?.let { done(it, "Annullato", null) }
+                pendingVoice = id
+                val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                    .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                    .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "it-IT")
+                    .putExtra(RecognizerIntent.EXTRA_PROMPT, "Cosa ti serve?")
+                try {
+                    @Suppress("DEPRECATION")
+                    startActivityForResult(intent, REQ_VOICE)
+                } catch (e: ActivityNotFoundException) {
+                    pendingVoice = null
+                    done(id, "Dettatura non disponibile su questo telefono", null)
+                }
+            }
+        }
+
         @JavascriptInterface
         fun scanBarcode(dataUrl: String, id: String) {
             val bmp = try { decode(dataUrl) } catch (e: Exception) { null }
@@ -396,6 +427,7 @@ class MainActivity : Activity() {
         /** Il sito delle Scadenze: ora su GitHub Pages; il vecchio indirizzo Netlify resta riconosciuto. */
         private val SITES = setOf("sermar73-ux.github.io", "dynamic-lollipop-3b2529.netlify.app")
         private const val REQ_FILE = 42
+        private const val REQ_VOICE = 43
         private const val PERM_CAMERA_WEB = 1
         private const val PERM_CAMERA_PHOTO = 2
         private const val PERM_NOTIF = 3

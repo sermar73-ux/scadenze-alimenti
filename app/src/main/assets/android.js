@@ -90,6 +90,9 @@
     A.shareText(String(d.text || d.url || ''), String(d.title || ''));
   });
 
+  // Dettatura della lista della spesa con il riconoscimento vocale del telefono
+  window.__voice = function () { return ask(function (id) { A.listen(id); }); };
+
   // Ogni salvataggio arriva anche al telefono, che controlla le scadenze ogni mattina ad app chiusa
   var KEY = 'casa.v1', setItem = Storage.prototype.setItem;
   Storage.prototype.setItem = function (k, v) {

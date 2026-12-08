@@ -33,7 +33,7 @@ object Reminders {
         ScadenzeWidget.refresh(c)
     }
 
-    private data class Item(val name: String, val d: Long, val remind: Int, val expiry: LocalDate)
+    private data class Item(val name: String, val d: Long, val remind: Int, val expiry: LocalDate, val tmc: Boolean = false)
 
     private fun data(c: Context): JSONObject? =
         prefs(c).getString("data", null)?.let { try { JSONObject(it) } catch (e: Exception) { null } }
@@ -46,7 +46,7 @@ object Reminders {
             val it = arr.optJSONObject(i) ?: continue
             val expiry = try { LocalDate.parse(it.optString("expiry")) } catch (e: Exception) { continue }
             val remind = if (it.has("remind") && !it.isNull("remind")) it.optInt("remind", 3) else 3
-            out += Item(it.optString("name"), ChronoUnit.DAYS.between(today, expiry), remind, expiry)
+            out += Item(it.optString("name"), ChronoUnit.DAYS.between(today, expiry), remind, expiry, it.optBoolean("tmc", false))
         }
         return out.sortedBy { it.d }
     }
@@ -62,6 +62,7 @@ object Reminders {
             else -> "$soon alimenti in scadenza"
         }
         return title to all.take(5).joinToString("\n") { "${it.name} · ${when {
+            it.d < 0 && it.tmc -> "oltre la data"
             it.d < -1 -> "scaduto da ${-it.d} giorni"
             it.d == -1L -> "scaduto ieri"
             else -> rel(it.d)
