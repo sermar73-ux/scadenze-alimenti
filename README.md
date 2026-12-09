@@ -44,6 +44,11 @@ se l'app è installata la lista arriva qui, altrimenti si apre il sito
 L'app sa aprire anche i link del sito: Impostazioni del telefono → App → Scadenze →
 **Apri in modalità predefinita** → "Apri i collegamenti supportati" → aggiungi l'indirizzo del sito.
 
+## Lista della spesa da «Carte fedeltà»
+
+L'app [Carte fedeltà](https://github.com/sermar73-ux/carte-fedelta) apre `scadenze://lista`
+(sul sito `…/scadenze-alimenti/#lista`): Scadenze si apre direttamente sulla scheda Spesa.
+
 ## Sito su GitHub Pages
 
 `sito/index.html` è la pagina dell'app (Cucina compresa) con in più quanto serve per installarla dalla schermata Home di iPhone: https://sermar73-ux.github.io/scadenze-alimenti/

@@ -35,6 +35,8 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="scadenze" android:host="spesa" />
+                <!-- Da «Carte fedeltà»: apre direttamente la lista della spesa -->
+                <data android:scheme="scadenze" android:host="lista" />
             </intent-filter>
             <!-- Link del sito delle Scadenze (…/#spesa=…), se assegnati all'app nelle impostazioni -->
             <intent-filter>

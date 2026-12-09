@@ -148,6 +148,7 @@ class MainActivity : Activity() {
     /** Dalla Tavola arriva scadenze://spesa?l=<lista>; dal link del sito https://…/#spesa=<lista>. */
     private fun shopFragment(url: Uri?): String = when {
         url == null -> ""
+        url.scheme == "scadenze" && url.host == "lista" -> "#lista"
         url.scheme == "scadenze" -> url.getQueryParameter("l")?.let { "#spesa=" + Uri.encode(it) } ?: ""
         url.host in SITES -> url.encodedFragment?.takeIf { it.startsWith("spesa=") }?.let { "#$it" } ?: ""
         else -> ""
