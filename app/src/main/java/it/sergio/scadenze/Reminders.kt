@@ -13,6 +13,7 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import org.json.JSONArray
 import org.json.JSONObject
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -37,6 +38,20 @@ object Reminders {
 
     private fun data(c: Context): JSONObject? =
         prefs(c).getString("data", null)?.let { try { JSONObject(it) } catch (e: Exception) { null } }
+
+    /** Per Piano vegano: solo quello che serve a cucinare (niente foto, niente lista della spesa). */
+    fun dispensaJson(c: Context): String {
+        val arr = data(c)?.optJSONArray("items") ?: return "[]"
+        val out = JSONArray()
+        for (i in 0 until arr.length()) {
+            val it = arr.optJSONObject(i) ?: continue
+            val o = JSONObject()
+            for (k in listOf("name", "brand", "place", "expiry", "count", "openedAt", "tmc"))
+                if (it.has(k) && !it.isNull(k)) o.put(k, it.get(k))
+            out.put(o)
+        }
+        return out.toString()
+    }
 
     /** Gli alimenti salvati dalla pagina, con i giorni che mancano alla scadenza (negativi se scaduti). */
     private fun items(o: JSONObject?, today: LocalDate): List<Item> {

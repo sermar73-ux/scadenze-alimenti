@@ -12,6 +12,11 @@
 
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 
+    <!-- Per riconoscere Piano vegano quando chiede la dispensa -->
+    <queries>
+        <package android:name="it.sergio.pianovegano" />
+    </queries>
+
     <application
         android:label="Scadenze"
         android:icon="@mipmap/ic_launcher"
@@ -29,7 +34,7 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- Lista della spesa mandata dalla Tavola di Ottobre: scadenze://spesa?l=… -->
+            <!-- Lista della spesa mandata dalla Tavola di Ottobre o da Piano vegano: scadenze://spesa?l=… -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -67,6 +72,11 @@
             </intent-filter>
         </receiver>
 
+        <!-- Cosa c'è in casa, letto da Piano vegano per il menù: risponde solo a quell'app (controlla la firma) -->
+        <provider
+            android:name=".DispensaProvider"
+            android:authorities="it.sergio.scadenze.dispensa"
+            android:exported="true" />
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
