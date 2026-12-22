@@ -181,6 +181,8 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         web.onResume()
+        // Voci della spesa arrivate da Piano vegano mentre l'app era in secondo piano
+        if (pageReady) web.evaluateJavascript("window.__pianoSpesa && window.__pianoSpesa()", null)
     }
 
     private fun hasCamera() = checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
@@ -375,6 +377,13 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun saveData(json: String) = Reminders.saveData(this@MainActivity, json)
+
+        /** Spesa mandata da Piano vegano: la pagina la legge, la salva e poi conferma con spesaPresa. */
+        @JavascriptInterface
+        fun spesaInArrivo(): String = Reminders.spesaInArrivo(this@MainActivity)
+
+        @JavascriptInterface
+        fun spesaPresa(fino: String) { fino.toLongOrNull()?.let { Reminders.spesaPresa(this@MainActivity, it) } }
 
         /** Mentre si segue una ricetta lo schermo non si spegne. */
         @JavascriptInterface

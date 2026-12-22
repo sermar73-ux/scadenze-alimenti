@@ -53,6 +53,37 @@ object Reminders {
         return out.toString()
     }
 
+    /**
+     * Voci della spesa mandate da Piano vegano, in attesa che la pagina le importi.
+     * La lista vera la tiene la pagina: scriverci da qui rischierebbe di sovrascrivere le sue modifiche.
+     */
+    @Synchronized
+    fun accodaSpesa(c: Context, json: String): Boolean {
+        val nuove = try { JSONArray(json) } catch (e: Exception) { return false }
+        val coda = JSONArray(spesaInArrivo(c))
+        if (nuove.length() == 0 || coda.length() + nuove.length() > 1000) return false
+        var id = prefs(c).getLong("spesaId", 0)
+        for (i in 0 until nuove.length()) {
+            val o = nuove.optJSONObject(i) ?: continue
+            val n = o.optString("n").trim().take(120)
+            if (n.isEmpty()) continue
+            coda.put(JSONObject().put("id", ++id).put("n", n).put("q", o.optString("q").trim().take(120)).put("via", o.optBoolean("via")))
+        }
+        return prefs(c).edit().putString("spesaCoda", coda.toString()).putLong("spesaId", id).commit()
+    }
+
+    @Synchronized
+    fun spesaInArrivo(c: Context): String = prefs(c).getString("spesaCoda", null) ?: "[]"
+
+    /** La pagina ha salvato le voci fino a questo numero: quelle arrivate nel frattempo restano in coda. */
+    @Synchronized
+    fun spesaPresa(c: Context, fino: Long) {
+        val coda = JSONArray(spesaInArrivo(c))
+        val resto = JSONArray()
+        for (i in 0 until coda.length()) coda.getJSONObject(i).let { if (it.getLong("id") > fino) resto.put(it) }
+        prefs(c).edit().putString("spesaCoda", resto.toString()).commit()
+    }
+
     /** Gli alimenti salvati dalla pagina, con i giorni che mancano alla scadenza (negativi se scaduti). */
     private fun items(o: JSONObject?, today: LocalDate): List<Item> {
         val arr = o?.optJSONArray("items") ?: return emptyList()

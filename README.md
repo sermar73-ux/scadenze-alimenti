@@ -44,6 +44,12 @@ se l'app è installata la lista arriva qui, altrimenti si apre il sito
 L'app sa aprire anche i link del sito: Impostazioni del telefono → App → Scadenze →
 **Apri in modalità predefinita** → "Apri i collegamenti supportati" → aggiungi l'indirizzo del sito.
 
+## Lista della spesa da Piano vegano
+
+Toccando un prodotto nella spesa di [Piano vegano](https://github.com/sermar73-ux/piano-vegano) la voce arriva
+qui senza cambiare app: `DispensaProvider` (`…/spesa`) la mette in coda e la pagina la importa quando si apre.
+Accetta solo Piano vegano, riconosciuta dalla firma.
+
 ## Lista della spesa da «Carte fedeltà»
 
 L'app [Carte fedeltà](https://github.com/sermar73-ux/carte-fedelta) apre `scadenze://lista`

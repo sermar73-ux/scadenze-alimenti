@@ -16,6 +16,7 @@ import java.security.MessageDigest
  * Cosa c'è in casa (frigo, freezer, dispensa), da leggere per l'app Piano vegano quando prepara il menù.
  * Risponde solo a Piano vegano firmata con la sua chiave: le altre app ricevono un rifiuto.
  * Passa nome, marca, posto, scadenza, quantità e data di apertura: niente foto né lista della spesa.
+ * In scrittura accetta solo voci per la lista della spesa (…/spesa), che la pagina importa quando si apre.
  */
 class DispensaProvider : ContentProvider() {
 
@@ -48,9 +49,17 @@ class DispensaProvider : ContentProvider() {
     private fun sha256(s: Signature) =
         MessageDigest.getInstance("SHA-256").digest(s.toByteArray()).joinToString("") { "%02x".format(it) }
 
-    // Sola lettura: nessuno può scrivere nelle Scadenze da qui
+    /** Voci per la spesa: "json" = [{"n":nome,"q":quantità,"via":true se va tolta}]. null se non accettate. */
+    override fun insert(uri: Uri, values: ContentValues?): Uri? {
+        val c = context ?: return null
+        if (!fidata(c, Binder.getCallingUid())) throw SecurityException("Questa app non può scrivere nelle Scadenze")
+        if (uri.path != "/spesa") return null
+        val json = values?.getAsString("json") ?: return null
+        return if (Reminders.accodaSpesa(c, json)) uri else null
+    }
+
+    // Il resto non si può modificare né cancellare da qui
     override fun getType(uri: Uri): String? = null
-    override fun insert(uri: Uri, values: ContentValues?): Uri? = null
     override fun delete(uri: Uri, selection: String?, selectionArgs: Array<out String>?) = 0
     override fun update(uri: Uri, values: ContentValues?, selection: String?, selectionArgs: Array<out String>?) = 0
 
