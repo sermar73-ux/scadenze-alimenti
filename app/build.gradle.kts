@@ -12,7 +12,7 @@ android {
         minSdk = 26
         targetSdk = 34
         versionCode = 24
-        versionName = "1.22.1"
+        versionName = "1.23"
     }
 
     // Chiave di prova fissa: così ogni APK nuovo si installa sopra il precedente
