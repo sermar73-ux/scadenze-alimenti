@@ -378,6 +378,10 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun saveData(json: String) = Reminders.saveData(this@MainActivity, json)
 
+        /** Dopo un cambio di telefono la pagina è vuota ma questa copia è tornata dal backup. */
+        @JavascriptInterface
+        fun datiSalvati(): String = Reminders.datiSalvati(this@MainActivity)
+
         /** Spesa mandata da Piano vegano: la pagina la legge, la salva e poi conferma con spesaPresa. */
         @JavascriptInterface
         fun spesaInArrivo(): String = Reminders.spesaInArrivo(this@MainActivity)

@@ -99,5 +99,7 @@
     setItem.call(this, k, v);
     if (k === KEY && this === window.localStorage) { try { A.saveData(String(v)); } catch (e) {} }
   };
+  // Telefono nuovo: il backup non contiene la memoria della pagina (c'è la chiave di Claude), i dati si riprendono dal telefono
+  try { var d = window.localStorage.getItem(KEY) ? "" : A.datiSalvati(); if (d && JSON.parse(d).items) setItem.call(window.localStorage, KEY, d); } catch (e) {}
   try { var v = window.localStorage.getItem(KEY); if (v) A.saveData(v); } catch (e) {}
 })();

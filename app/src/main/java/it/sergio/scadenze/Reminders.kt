@@ -34,6 +34,8 @@ object Reminders {
         ScadenzeWidget.refresh(c)
     }
 
+    fun datiSalvati(c: Context): String = prefs(c).getString("data", null) ?: ""
+
     private data class Item(val name: String, val d: Long, val remind: Int, val expiry: LocalDate, val tmc: Boolean = false)
 
     private fun data(c: Context): JSONObject? =

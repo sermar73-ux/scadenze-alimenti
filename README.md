@@ -18,6 +18,7 @@ App Android per tenere d'occhio le scadenze di frigo, freezer e dispensa e la li
 La scheda Cucina c'è sia nell'app sia sul sito (`sito/index.html` è la pagina dell'app con in più icona, manifest e service worker per iPhone) e chiama direttamente l'API di Claude. Sul sito i timer suonano solo con l'app aperta.
 La chiave si inserisce in ⚙ Impostazioni → Cucina con Claude: resta nel telefono, in
 `localStorage` sotto `cucina.chiave.v1`, fuori da `casa.v1` e quindi fuori dalle copie dei dati.
+È esclusa anche dal backup automatico di Google (`res/xml/backup_regole.xml`): su un telefono nuovo tornano gli alimenti, la chiave va reinserita.
 Non va mai scritta nel codice: questo repository è pubblico. Per lo stesso motivo le preferenze
 personali (dieta, cibi esclusi) stanno solo nelle Impostazioni dell'app.
 
