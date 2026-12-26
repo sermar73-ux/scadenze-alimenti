@@ -158,32 +158,64 @@ object Reminders {
         }
     }
 
-    /** Un controllo al giorno, verso le 9. Inesatto di proposito: consuma meno batteria. */
+    /**
+     * Un controllo al giorno alle 9, anche con il telefono in riposo. Se le 9 di oggi sono già passate
+     * senza controllo (telefono spento, app chiusa a forza) lo si fa subito, invece di saltarlo.
+     */
     fun schedule(c: Context) {
+        if (Calendar.getInstance().get(Calendar.HOUR_OF_DAY) >= HOUR) check(c)
         val am = c.getSystemService(AlarmManager::class.java)
         val pi = PendingIntent.getBroadcast(
             c, 0, Intent(c, ReminderReceiver::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
         val next = Calendar.getInstance().apply {
-            set(Calendar.HOUR_OF_DAY, HOUR); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0)
+            set(Calendar.HOUR_OF_DAY, HOUR); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
             if (timeInMillis <= System.currentTimeMillis()) add(Calendar.DAY_OF_YEAR, 1)
         }
-        am.setInexactRepeating(AlarmManager.RTC_WAKEUP, next.timeInMillis, AlarmManager.INTERVAL_DAY, pi)
+        try {
+            am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.timeInMillis, pi)
+        } catch (e: SecurityException) {
+            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.timeInMillis, pi)
+        }
     }
 
-    /** Stesso criterio della pagina: prodotti che scadono tra oggi e i giorni di preavviso scelti. */
+    /**
+     * Stesso criterio della pagina: prodotti che scadono tra oggi e i giorni di preavviso scelti.
+     * In più, una volta sola, quelli la cui data è passata dopo l'ultimo controllo.
+     */
+    @Synchronized
     fun check(c: Context) {
         val p = prefs(c)
         val today = LocalDate.now()
         if (p.getString("lastCheck", "") == today.toString()) return
+        // Senza permesso il controllo non conta come fatto: si riprova quando le notifiche sono attive
+        if (!canNotify(c)) return
         val o = data(c) ?: return
-        val soon = items(o, today).filter { it.d in 0..it.remind.toLong() }
+        val ultimo = try { LocalDate.parse(p.getString("lastCheck", "")) } catch (e: Exception) { today.minusDays(1) }
+        val dal = maxOf(ultimo, today.minusDays(7))
+        val all = items(o, today)
+        val scaduti = all.filter { it.expiry >= dal && it.d < 0 }
+        val soon = all.filter { it.d in 0..it.remind.toLong() }
         p.edit().putString("lastCheck", today.toString()).apply()
         // Promemoria della copia dei dati, al massimo una volta a settimana
         if (backupDue(o, today) && p.getString("backupNotice", "")!! <= today.minusDays(7).toString()) {
             p.edit().putString("backupNotice", today.toString()).apply()
             notify(c, "Salva una copia dei tuoi dati", "È passato un mese dall'ultima copia. Apri l'app e tocca «Salva una copia»: se cambi telefono non perdi niente.", 2)
+        }
+        if (scaduti.isNotEmpty()) {
+            val uno = scaduti.singleOrNull()
+            notify(
+                c,
+                when {
+                    uno == null -> "${scaduti.size} prodotti hanno passato la data"
+                    uno.tmc -> "${uno.name}: passato il «preferibilmente entro»"
+                    else -> "${uno.name} è scaduto"
+                },
+                if (uno != null) "La data era il ${uno.expiry.format(DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.ITALIAN))}."
+                else scaduti.take(3).joinToString(", ") { it.name } + if (scaduti.size > 3) "…" else ".",
+                3
+            )
         }
         if (soon.isEmpty()) return
         val title = if (soon.size == 1) "${soon[0].name} scade ${rel(soon[0].d)}"
@@ -204,12 +236,13 @@ object Reminders {
 class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         Reminders.check(context)
+        Reminders.schedule(context) // l'avviso vale per un giorno solo: si prepara quello di domani
         ScadenzeWidget.refresh(context)
     }
 }
 
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action == Intent.ACTION_BOOT_COMPLETED) Reminders.schedule(context)
+        if (intent.action == Intent.ACTION_BOOT_COMPLETED || intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) Reminders.schedule(context)
     }
 }

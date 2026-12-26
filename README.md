@@ -4,7 +4,7 @@ App Android per tenere d'occhio le scadenze di frigo, freezer e dispensa e la li
 È la stessa pagina del sito (`app/src/main/assets/index.html`) dentro un'app vera, con in più:
 
 - **scanner dei codici a barre e lettura della data dalla foto fatti sul telefono** (ML Kit), anche senza internet;
-- **avvisi di scadenza ogni mattina verso le 9, anche ad app chiusa**;
+- **avvisi di scadenza ogni mattina alle 9, anche ad app chiusa** (se il telefono era spento, appena si riaccende), e una volta quando un prodotto è scaduto;
 - copia dei dati condivisibile (Drive, File, WhatsApp…) e ripristinabile, con promemoria mensile;
 - widget per la schermata Home con gli alimenti che scadono per primi;
 - lista della spesa ricevuta direttamente dalla Tavola di Ottobre.
